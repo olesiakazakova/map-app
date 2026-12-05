@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { MapContainer, TileLayer, Marker } from 'react-native-leaflet-kit';
-import { MapMarkerData } from '../types';
+import type { LocationObject, MapMarkerData } from '../types';
 
 interface Props {
+  location: LocationObject | null;
   markers: MapMarkerData[];
   onMarkerPress: (id: string) => void;
   onMapLongPress: (lat: number, lng: number) => void;
@@ -12,7 +13,12 @@ interface Props {
 // Порог попадания в маркер (в градусах). 0.0005 ≈ 50 метров
 const HIT_RADIUS = 0.0005;
 
-export const Map: React.FC<Props> = ({ markers, onMarkerPress, onMapLongPress }) => {
+export const Map: React.FC<Props> = ({
+  location,
+  markers,
+  onMarkerPress,
+  onMapLongPress,
+}) => {
   const [loading, setLoading] = useState(true);
 
   const initialCenter = markers.length > 0
@@ -49,6 +55,19 @@ export const Map: React.FC<Props> = ({ markers, onMarkerPress, onMapLongPress })
         onMapClick={handleMapClick}
       >
         <TileLayer />
+
+        {location && (
+          <Marker
+            id="user-location"
+            position={{
+              lat: location.coords.latitude,
+              lng: location.coords.longitude,
+            }}
+            title="Вы здесь"
+            icon="🔵"
+          />
+        )}
+
         {markers.map((m) => (
           <Marker
             key={m.id}

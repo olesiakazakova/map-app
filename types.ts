@@ -1,3 +1,8 @@
+import * as Location from 'expo-location';
+export type { LocationObject } from 'expo-location';
+export type PermissionRequestResult = 'granted' | 'denied' | 'blocked';
+
+
 // Изначальные структуры
 export interface MarkerImage {
   id: string;
@@ -33,4 +38,21 @@ export interface MarkerImageRow {
   marker_id: number;
   uri: string;
   created_at: string;
+}
+
+export interface LocationConfig {
+  accuracy: Location.Accuracy;
+  timeInterval: number;  
+  distanceInterval: number;  
+}
+
+export interface LocationState {
+  location: Location.LocationObject | null;
+  errorMsg: string | null;
+}
+
+export interface ActiveNotification {
+  markerId: string;
+  notificationId: string;
+  timestamp: number;
 }

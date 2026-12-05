@@ -1,13 +1,28 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  Alert
+} from 'react-native';
+import { Linking } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Map } from '../components/Map';
 import { useMarkers } from '../contexts/DatabaseContext';
+import { useProximityTracking } from '../hooks/useProximityTracking';
+
+
 
 export default function MapScreen() {
   const router = useRouter();
   const { markers, addMarker } = useMarkers();
-  const [error, setError] = useState<string | null>(null);
+
+  const {
+    location,
+    errorMsg,
+    notificationsEnabled,
+  } = useProximityTracking(markers);
 
   const handleLongPress = (latitude: number, longitude: number) => {
     try {
@@ -17,7 +32,7 @@ export default function MapScreen() {
         longitude,
       });
     } catch (e) {
-      setError('Не удалось добавить маркер');
+       Alert.alert('Ошибка', 'Не удалось добавить метку');
     }
   };
 
@@ -31,20 +46,32 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      {error ? (
+      {errorMsg ? (
         <View style={styles.errorBanner}>
-          <Text style={styles.errorText}>{error}</Text>
+          <Text style={styles.errorText}>{errorMsg}</Text>
+        </View>
+      ) : null}
+
+      {!notificationsEnabled ? (
+        <View style={styles.warningBanner}>
+          <Text style={styles.warningText}>
+            Уведомления отключены — включите их в настройках, чтобы
+            получать уведомления при приближении к меткам
+          </Text>
         </View>
       ) : null}
 
       <Map
+        location={location}
         markers={markers}
         onMarkerPress={handleMarkerPress}
-        onMapLongPress={handleLongPress}  
+        onMapLongPress={handleLongPress}
       />
 
       <View style={styles.hint}>
-        <Text style={styles.hintText}>Нажмите на карту, чтобы добавить маркер</Text>
+        <Text style={styles.hintText}>
+          Нажмите на карту, чтобы добавить маркер
+        </Text>
       </View>
     </View>
   );
@@ -73,4 +100,24 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   errorText: { color: '#a00', textAlign: 'center' },
+  settingsButton: {
+    alignSelf: 'center',
+    marginTop: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    backgroundColor: '#a00',
+  },
+  settingsLink: { color: '#fff', fontSize: 13 },
+  warningBanner: {
+    position: 'absolute',
+    top: 40,
+    left: 16,
+    right: 16,
+    backgroundColor: '#fff3cd',
+    padding: 10,
+    borderRadius: 8,
+    zIndex: 9,
+  },
+  warningText: { color: '#664d03', textAlign: 'center' },
 });
